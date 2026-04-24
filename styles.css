@@ -1,0 +1,699 @@
+/* ================================================================
+   Regie-App — Stylesheet
+   Mobile-first, Light/Dark via prefers-color-scheme
+   ================================================================ */
+
+/* --- CSS Custom Properties (Token-System) --- */
+:root {
+  --brand: #1a73e8;
+  --brand-light: #e8f0fe;
+  --brand-dark: #1557b0;
+
+  /* Light Mode Defaults */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface2: #f0f2f5;
+  --border: #e0e4ea;
+  --text: #1a1c1e;
+  --text-secondary: #5f6368;
+  --text-on-brand: #ffffff;
+  --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.14);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --fab-size: 56px;
+  --header-height: 56px;
+
+  --toast-bg: #323232;
+  --toast-text: #fff;
+
+  --danger: #d93025;
+  --danger-light: #fce8e6;
+
+  --success: #188038;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --surface: #1e2023;
+    --surface2: #28292c;
+    --border: #3a3c40;
+    --text: #e2e5ea;
+    --text-secondary: #9aa0ab;
+    --shadow: 0 2px 8px rgba(0,0,0,0.40);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.50);
+    --toast-bg: #e2e5ea;
+    --toast-text: #111214;
+    --danger-light: #3b1a18;
+    --brand-light: #1a2a42;
+  }
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  /* Verhindert Overscroll-Bounce auf iOS vom "app" leuchten zu lassen */
+  overscroll-behavior: none;
+}
+
+/* --- Layout: App-Shell --- */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 680px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* --- App-Header --- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: var(--header-height);
+  box-shadow: var(--shadow);
+}
+
+.app-header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: background 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-icon:hover, .btn-icon:focus-visible {
+  background: var(--surface2);
+}
+
+/* --- Hauptinhalt --- */
+main {
+  flex: 1;
+  padding: 16px;
+  padding-bottom: 88px; /* Platz für FAB */
+}
+
+/* --- Kundenliste --- */
+.kunden-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kunden-liste-leer {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 48px 16px;
+  font-size: 0.95rem;
+}
+
+.kunden-liste-leer .leer-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+/* Kunden-Karte */
+.kunden-karte {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.1s;
+  border: 1px solid var(--border);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kunden-karte:active {
+  transform: scale(0.98);
+}
+
+.kunden-karte-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.kunden-karte-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.kunden-karte-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.kunden-karte-actions .btn-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+/* --- Neuer Kunde: Inline-Formular auf Startseite --- */
+.neuer-kunde-form {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.neuer-kunde-form input {
+  flex: 1;
+}
+
+/* --- Detailseite: Einträge nach Datum --- */
+.tages-gruppe {
+  margin-bottom: 24px;
+}
+
+.tages-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.tages-datum {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+.btn-copy-tag {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+/* Eintrags-Karte */
+.eintrag-karte {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+
+.eintrag-karte-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.eintrag-zeit {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--brand);
+  flex: 1;
+}
+
+.eintrag-karte-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.eintrag-karte-actions .btn-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 0.95rem;
+}
+
+.eintrag-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Detailseite leer */
+.detail-leer {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 64px 16px;
+  font-size: 0.95rem;
+}
+
+.detail-leer .leer-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+/* --- Alles-Kopieren-Button --- */
+.alles-kopieren-bar {
+  background: var(--brand-light);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alles-kopieren-bar span {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--brand-dark);
+  font-weight: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  .alles-kopieren-bar span {
+    color: #90b4f5;
+  }
+}
+
+/* --- Floating Action Button --- */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: var(--fab-size);
+  height: var(--fab-size);
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  font-size: 1.6rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  transition: background 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fab:active {
+  background: var(--brand-dark);
+  transform: scale(0.93);
+}
+
+.fab.versteckt {
+  display: none;
+}
+
+/* --- Formulare & Inputs --- */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--brand);
+}
+
+/* --- Zeit-Picker (Stunde + Minute als zwei Selects) --- */
+.zeit-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zeit-picker select {
+  width: auto;
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.zeit-picker .zeit-trenner {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.5;
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 20px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--border);
+}
+
+.btn-danger {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+/* --- Modal / Bottom-Sheet --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end; /* Bottom-Sheet auf Mobile */
+  justify-content: center;
+  padding: 0;
+  animation: fadeIn 0.15s ease;
+}
+
+@media (min-width: 480px) {
+  .modal-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  width: 100%;
+  max-width: 560px;
+  padding: 24px 20px 32px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.2s ease;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 480px) {
+  .modal {
+    border-radius: var(--radius-lg);
+    padding: 28px 28px 28px;
+  }
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+
+.form-group {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* --- Einstellungen-Seite --- */
+.settings-section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.settings-section h2 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings-row:first-of-type {
+  border-top: none;
+}
+
+.settings-row-info {
+  flex: 1;
+}
+
+.settings-row-info strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.settings-row-info small {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.hinweis-box {
+  background: var(--brand-light);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text);
+  border-left: 4px solid var(--brand);
+  margin-top: 4px;
+}
+
+.hinweis-box.warnung {
+  background: var(--danger-light);
+  border-left-color: var(--danger);
+}
+
+/* --- Toast --- */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast.sichtbar {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --- Bestätigungs-Dialog --- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.confirm-dialog {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-dialog h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.confirm-dialog p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* --- Lade-Indikator --- */
+.lade-spinner {
+  text-align: center;
+  padding: 48px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* --- Animationen --- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* --- Hilfsmittel --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+/* Versteckt mit display:none (via JS toggling) */
+.versteckt {
+  display: none !important;
+}

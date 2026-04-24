@@ -1,0 +1,19 @@
+{
+  "name": "Regie",
+  "short_name": "Regie",
+  "description": "Regie-Aufzeichnungen — Kunden & Zeiten verwalten",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1a73e8",
+  "background_color": "#ffffff",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

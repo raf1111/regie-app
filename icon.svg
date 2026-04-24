@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Hintergrund mit abgerundeten Ecken -->
+  <rect width="512" height="512" rx="96" fill="#1a73e8"/>
+
+  <!-- Klemmbrett-Körper -->
+  <rect x="108" y="128" width="296" height="320" rx="20" fill="#ffffff"/>
+
+  <!-- Klemme oben (Metallklammer) -->
+  <rect x="196" y="92" width="120" height="60" rx="14" fill="#ffffff"/>
+  <rect x="212" y="80" width="88" height="32" rx="10" fill="#e4e9f2"/>
+  <circle cx="256" cy="96" r="8" fill="#1a73e8"/>
+
+  <!-- Notiz-Linien (suggerieren Einträge) -->
+  <line x1="148" y1="212" x2="364" y2="212" stroke="#c9d3e6" stroke-width="14" stroke-linecap="round"/>
+  <line x1="148" y1="258" x2="316" y2="258" stroke="#c9d3e6" stroke-width="14" stroke-linecap="round"/>
+  <line x1="148" y1="304" x2="356" y2="304" stroke="#c9d3e6" stroke-width="14" stroke-linecap="round"/>
+  <line x1="148" y1="350" x2="292" y2="350" stroke="#c9d3e6" stroke-width="14" stroke-linecap="round"/>
+  <line x1="148" y1="396" x2="336" y2="396" stroke="#c9d3e6" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Akzent: erste Zeile farbig (aktiver Eintrag) -->
+  <line x1="148" y1="212" x2="248" y2="212" stroke="#1a73e8" stroke-width="14" stroke-linecap="round"/>
+</svg>
