@@ -4,7 +4,7 @@
  * Bei neuem SW-Deployment: CACHE_VERSION erhöhen → alten Cache löschen.
  */
 
-const CACHE_VERSION = 'regie-v7';
+const CACHE_VERSION = 'regie-v8';
 const STATIC_ASSETS = [
   './',
   './index.html',

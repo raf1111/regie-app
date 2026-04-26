@@ -404,17 +404,17 @@
     const main = document.getElementById('main-content');
     main.innerHTML = '';
 
-    // "Alles kopieren"-Bar
+    // Senden-Bar
     const bar = document.createElement('div');
     bar.className = 'alles-kopieren-bar';
     bar.innerHTML = `
       <span>Alle Einträge dieses Kunden</span>
-      <button class="btn btn-sm btn-primary" id="btn-alles-kopieren">📋 Alles kopieren</button>
+      <button class="btn btn-sm btn-primary" id="btn-senden">📤 Senden</button>
     `;
     main.appendChild(bar);
 
-    bar.querySelector('#btn-alles-kopieren').addEventListener('click', () => {
-      alleEintraegeKopieren();
+    bar.querySelector('#btn-senden').addEventListener('click', () => {
+      alleEintraegeSenden();
     });
 
     if (state.eintraege.length === 0) {
@@ -800,25 +800,75 @@
     kopieren(zeilen.join('\n'));
   }
 
-  function alleEintraegeKopieren() {
+  /** Escapt einen Wert für CSV (Trennzeichen ; — DACH-Excel-Default). */
+  function csvEscape(val) {
+    const s = String(val ?? '');
+    if (/[";\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  /** Macht aus dem Kundennamen einen dateisystem-tauglichen Namen. */
+  function dateinameSicher(name) {
+    return name.replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Kunde';
+  }
+
+  async function alleEintraegeSenden() {
     if (state.eintraege.length === 0) {
       toast('Keine Einträge vorhanden');
       return;
     }
 
-    const gruppen = eintraegeGruppieren(state.eintraege);
-    const daten = Object.keys(gruppen).sort((a, b) => a.localeCompare(b)); // Chronologisch
+    const kunde = state.kunden.find((k) => k.id === state.aktuellerKundeId);
+    const kundenName = kunde ? kunde.name : 'Unbekannt';
 
     const zeilen = [];
+    zeilen.push(`Projekt:;${csvEscape(kundenName)}`);
+    zeilen.push('');
+    zeilen.push(['Datum', 'Zeit von', 'Zeit bis', 'Tätigkeit'].map(csvEscape).join(';'));
+
+    const gruppen = eintraegeGruppieren(state.eintraege);
+    const daten = Object.keys(gruppen).sort((a, b) => a.localeCompare(b));
     daten.forEach((datum) => {
-      zeilen.push(`=== ${datumLang(datum)} ===`);
       gruppen[datum].forEach((e) => {
-        zeilen.push(eintragAlsText(e));
+        zeilen.push([
+          datumFormatieren(e.datum),
+          e.zeitVon || '',
+          e.zeitBis || '',
+          e.text || '',
+        ].map(csvEscape).join(';'));
       });
-      zeilen.push('');
     });
 
-    kopieren(zeilen.join('\n').trimEnd());
+    // BOM, damit Excel UTF-8 erkennt; CRLF, weil Excel das mag
+    const csv = '﻿' + zeilen.join('\r\n');
+    const dateiname = `Protokoll-${dateinameSicher(kundenName)}-${heuteDatum()}.csv`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const datei = new File([blob], dateiname, { type: 'text/csv' });
+
+    // iOS-Teilen-Menü (Mail, WhatsApp, …) wenn verfügbar
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+      try {
+        await navigator.share({
+          files: [datei],
+          title: `Protokoll ${kundenName}`,
+          text: `Protokoll für ${kundenName}`,
+        });
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        // sonst auf Download zurückfallen
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = dateiname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`"${dateiname}" gespeichert`);
   }
 
   // ================================================================
